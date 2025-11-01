@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "terrapulse",
+  "compatibility_date": "2025-08-03",
+  "main": "./src/index.tsx",
+  "routes": [
+    {
+      "pattern": "terrapulse.cc",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.terrapulse.cc",
+      "custom_domain": true
+    }
+  ]
+}

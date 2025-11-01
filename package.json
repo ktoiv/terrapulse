@@ -1,0 +1,25 @@
+{
+  "name": "terrapulse",
+  "type": "module",
+  "scripts": {
+    "dev": "$npm_execpath run build:client && vite",
+    "build": "vite build",
+    "build:client": "vite build --config vite.client.config.ts && cp dist/client/index.js public/index.js",
+    "build:all": "$npm_execpath run build:client && $npm_execpath run build",
+    "preview": "$npm_execpath run build && vite preview",
+    "deploy": "$npm_execpath run build:all && wrangler deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+  },
+  "dependencies": {
+    "hono": "^4.9.11",
+    "maplibre-gl": "^5.9.0",
+    "pmtiles": "^4.3.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.2.3",
+    "vite": "^6.3.5",
+    "vite-ssr-components": "^0.5.1",
+    "wrangler": "^4.17.0"
+  }
+}

@@ -1,9 +1,9 @@
-import { Env, Hono } from "hono";
-import { renderer } from "./renderer";
-import { DigiTransitClient } from "./digitransit-client";
-import { FeatureCollection } from "./types/geojson";
-import { OpenMeteoClient } from "./openmeteo-client";
-import { CurrentWeather } from "./types/openmeteo";
+import { Env, Hono } from 'hono';
+import { renderer } from './renderer';
+import { DigiTransitClient } from './digitransit-client';
+import { FeatureCollection } from './types/geojson';
+import { OpenMeteoClient } from './openmeteo-client';
+import { CurrentWeather } from './types/openmeteo';
 
 type Bindings = {
     DIGITRANSIT_API_KEY: string;
@@ -23,39 +23,33 @@ function initGeolocation() {
             const lon = position.coords.longitude;
 
             // Check if location inside Helsinki area (approximate bounding box)
-            if (
-                lat < 59.8 ||
-                lat > 60.3 ||
-                lon < 24.5 ||
-                lon > 25.3
-            ) {
+            if (lat < 59.8 || lat > 60.3 || lon < 24.5 || lon > 25.3) {
                 //@ts-ignore
-                htmx.ajax("GET", `/main?lat=${defaultLat}&lon=${defaultLon}`, {
-                    target: "#content",
-                    swap: "outerHTML",
+                htmx.ajax('GET', `/main?lat=${defaultLat}&lon=${defaultLon}`, {
+                    target: '#content',
+                    swap: 'outerHTML',
                 });
                 return;
             }
 
-
             //@ts-ignore
-            htmx.ajax("GET", `/main?lat=${lat}&lon=${lon}`, {
-                target: "#content",
-                swap: "outerHTML",
+            htmx.ajax('GET', `/main?lat=${lat}&lon=${lon}`, {
+                target: '#content',
+                swap: 'outerHTML',
             });
         },
         (error) => {
-            console.error("Geolocation error:", error.message);
+            console.error('Geolocation error:', error.message);
             //@ts-ignore
-            htmx.ajax("GET", `/main?lat=${defaultLat}&lon=${defaultLon}`, {
-                target: "#content",
-                swap: "outerHTML",
+            htmx.ajax('GET', `/main?lat=${defaultLat}&lon=${defaultLon}`, {
+                target: '#content',
+                swap: 'outerHTML',
             });
-        },
+        }
     );
 }
 
-app.get("/", async (c): Promise<Response> => {
+app.get('/', async (c): Promise<Response> => {
     return c.render(
         <>
             <script src="https://unpkg.com/htmx.org@1.9.10"></script>
@@ -69,21 +63,21 @@ app.get("/", async (c): Promise<Response> => {
     );
 });
 
-app.get("/main", async (c): Promise<Response> => {
-    const lat = parseFloat(c.req.query("lat") || "-1000");
-    const lon = parseFloat(c.req.query("lon") || "-1000");
+app.get('/main', async (c): Promise<Response> => {
+    const lat = parseFloat(c.req.query('lat') || '-1000');
+    const lon = parseFloat(c.req.query('lon') || '-1000');
 
     const apiKey: string | null = c.env.DIGITRANSIT_API_KEY;
 
     if (!apiKey) {
         return c.html(
-            "<div>DigiTransit API key is not configured. Please set the DIGITRANSIT_API_KEY environment variable.</div>",
+            '<div>DigiTransit API key is not configured. Please set the DIGITRANSIT_API_KEY environment variable.</div>',
             500
         );
     }
 
     if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-        return c.html("<div>Invalid latitude or longitude</div>", 400);
+        return c.html('<div>Invalid latitude or longitude</div>', 400);
     }
 
     const stopsGeojson: FeatureCollection =
@@ -91,7 +85,7 @@ app.get("/main", async (c): Promise<Response> => {
 
     const stopIds: string[] = stopsGeojson.features
         .map((feature) => feature.properties?.gtfsId)
-        .filter((id): id is string => typeof id === "string");
+        .filter((id): id is string => typeof id === 'string');
 
     return c.render(
         <div id="main-content">
@@ -136,7 +130,7 @@ app.get("/main", async (c): Promise<Response> => {
 
             <div
                 hx-get={`/arrivals?stopIds=${stopIds.join(
-                    ","
+                    ','
                 )}&lat=${lat}&lon=${lon}`}
                 hx-trigger="load, every 30s"
                 hx-target="#arrivals"
@@ -148,7 +142,7 @@ app.get("/main", async (c): Promise<Response> => {
     );
 });
 
-app.get("/map", async (c): Promise<Response> => {
+app.get('/map', async (c): Promise<Response> => {
     return c.render(
         <>
             <div id="map-wrapper"></div>
@@ -157,12 +151,12 @@ app.get("/map", async (c): Promise<Response> => {
     );
 });
 
-app.get("/arrivals", async (c): Promise<Response> => {
-    const stopIdsParam = c.req.query("stopIds") || "";
-    const lat = parseFloat(c.req.query("lat") || "-1000");
-    const lon = parseFloat(c.req.query("lon") || "-1000");
+app.get('/arrivals', async (c): Promise<Response> => {
+    const stopIdsParam = c.req.query('stopIds') || '';
+    const lat = parseFloat(c.req.query('lat') || '-1000');
+    const lon = parseFloat(c.req.query('lon') || '-1000');
     const stopIds = stopIdsParam
-        .split(",")
+        .split(',')
         .map((id) => id.trim())
         .filter((id) => id.length > 0);
 
@@ -170,12 +164,12 @@ app.get("/arrivals", async (c): Promise<Response> => {
 
     if (!apiKey) {
         return c.html(
-            "<div>DigiTransit API key is not configured. Please set the DIGITRANSIT_API_KEY environment variable.</div>",
+            '<div>DigiTransit API key is not configured. Please set the DIGITRANSIT_API_KEY environment variable.</div>',
             500
         );
     }
     if (stopIds.length === 0) {
-        return c.html("<div>No stop IDs provided</div>", 400);
+        return c.html('<div>No stop IDs provided</div>', 400);
     }
 
     try {
@@ -193,7 +187,7 @@ app.get("/arrivals", async (c): Promise<Response> => {
                 hx-on:click="
                     document.querySelectorAll('.arrival-item').forEach(el => el.classList.remove('selected'));
                     this.classList.add('selected');
-                    "   
+                    "
                 data-arrival={JSON.stringify(arrival)}
             >
                 <div class="arrival-time">{arrival.realtimeDeparture} </div>
@@ -201,8 +195,8 @@ app.get("/arrivals", async (c): Promise<Response> => {
                 <div class="arrival-route"> {arrival.route} </div>
                 <div> - </div>
                 <div class="arrival-headsign">
-                    {" "}
-                    <i>{arrival.headsign}</i>{" "}
+                    {' '}
+                    <i>{arrival.headsign}</i>{' '}
                 </div>
             </div>
         ));
@@ -210,20 +204,20 @@ app.get("/arrivals", async (c): Promise<Response> => {
         return c.render(<div id="arrivals-container">{arrivalElements}</div>);
     } catch (error: unknown) {
         if (error instanceof Error) {
-            console.error("Error fetching arrivals:", error.message);
+            console.error('Error fetching arrivals:', error.message);
         } else {
-            console.error("Unknown error fetching arrivals");
+            console.error('Unknown error fetching arrivals');
         }
-        return c.html("<div>Failed to fetch arrivals</div>", 500);
+        return c.html('<div>Failed to fetch arrivals</div>', 500);
     }
 });
 
-app.get("/weather", async (c): Promise<Response> => {
-    const lat = parseFloat(c.req.query("lat") || "-1000");
-    const lon = parseFloat(c.req.query("lon") || "-1000");
+app.get('/weather', async (c): Promise<Response> => {
+    const lat = parseFloat(c.req.query('lat') || '-1000');
+    const lon = parseFloat(c.req.query('lon') || '-1000');
 
     if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-        return c.html("<div>Invalid latitude or longitude</div>", 400);
+        return c.html('<div>Invalid latitude or longitude</div>', 400);
     }
 
     try {
@@ -238,11 +232,11 @@ app.get("/weather", async (c): Promise<Response> => {
         );
     } catch (error: unknown) {
         if (error instanceof Error) {
-            console.error("Error fetching weather data:", error.message);
+            console.error('Error fetching weather data:', error.message);
         } else {
-            console.error("Unknown error fetching weather data");
+            console.error('Unknown error fetching weather data');
         }
-        return c.html("<div>Failed to fetch weather data</div>", 500);
+        return c.html('<div>Failed to fetch weather data</div>', 500);
     }
 });
 

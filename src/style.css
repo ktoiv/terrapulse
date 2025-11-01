@@ -1,122 +1,120 @@
 h1 {
-  font-family: Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 /* Loading screen */
 #content {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Main content container */
 #main-content {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  background-color: #faf8f1;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    background-color: #faf8f1;
 }
 
 /* Map container */
 #map-container {
-  position: relative;
-  width: 90vw;
-  height: 40vh;
-  max-width: 900px;
+    position: relative;
+    width: 90vw;
+    height: 40vh;
+    max-width: 900px;
 }
 
 /* Logo overlay on map */
 #logo-overlay {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  z-index: 1000;
-  border-right: 5px solid #383b1f;
-  border-bottom: 5px solid #383b1f;
-  border-left: 5px solid #faf8f1;
-  border-top: 5px solid #faf8f1;
-  border-bottom-right-radius: 20px;
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    z-index: 1000;
+    border-right: 5px solid #383b1f;
+    border-bottom: 5px solid #383b1f;
+    border-left: 5px solid #faf8f1;
+    border-top: 5px solid #faf8f1;
+    border-bottom-right-radius: 20px;
 }
 
 /* Map wrapper */
 #map-wrapper-border {
-  width: 100%;
-  height: 90%;
-  border: 5px solid #383b1f;
-  border-radius: 2px;
+    width: 100%;
+    height: 90%;
+    border: 5px solid #383b1f;
+    border-radius: 2px;
 }
 
 #map {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
 #map-wrapper {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
 }
 
 /* Weather section */
 #weather-container {
-  display: flex;
-  justify-content: center;
-  gap: 10vw;
-  align-items: center;
-  font-size: 3vh;
-  color: #383b1f;
-  padding-left: 2vw;
-  padding-right: 2vw;
+    display: flex;
+    justify-content: center;
+    gap: 10vw;
+    align-items: center;
+    font-size: 3vh;
+    color: #383b1f;
+    padding-left: 2vw;
+    padding-right: 2vw;
 }
 
 /* Arrivals section */
 #arrivals-container {
-  font-size: 1.75vh;
-  color: #383b1f;
-  display: flex;
-  flex-direction: column;
-  gap: 2vh;
-  margin: 30px;
-  max-width: 90vw;
-  overflow-x: auto;
+    font-size: 1.75vh;
+    color: #383b1f;
+    display: flex;
+    flex-direction: column;
+    gap: 2vh;
+    margin: 30px;
+    max-width: 90vw;
+    overflow-x: auto;
 }
 
 .arrival-item {
-  display: flex;
-  gap: 10px;
-  transition: all 0.3s;
-  border-bottom: 4px solid transparent;
+    display: flex;
+    gap: 10px;
+    transition: all 0.3s;
+    border-bottom: 4px solid transparent;
 
+    &:hover {
+        cursor: pointer;
+    }
 
-  &:hover {
-    cursor: pointer;
-  }
-
-  &.selected {
-    border-bottom-color: #383b1f;
-    color: #000000;
-
-  }
+    &.selected {
+        border-bottom-color: #383b1f;
+        color: #000000;
+    }
 }
 
 .arrival-time {
-  color: #a0b39e;
-  font-weight: bold;
-  min-width: max-content;
-  white-space: nowrap;
-  flex-wrap: nowrap;
+    color: #a0b39e;
+    font-weight: bold;
+    min-width: max-content;
+    white-space: nowrap;
+    flex-wrap: nowrap;
 }
 
 .arrival-route {
-  font-weight: bold;
+    font-weight: bold;
 }
 
 .arrival-headsign {
-  min-width: max-content;
+    min-width: max-content;
     position: relative;
 }

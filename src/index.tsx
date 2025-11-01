@@ -200,10 +200,7 @@ app.get('/arrivals', async (c): Promise<Response> => {
                     <div> | </div>
                     <div class="arrival-route"> {arrival.route} </div>
                     <div> - </div>
-                    <div class="arrival-headsign">
-                        {' '}
-                        <i>{arrival.headsign}</i>{' '}
-                    </div>
+                    <div class="arrival-headsign"> {arrival.headsign} </div>
                 </div>
             )
         );

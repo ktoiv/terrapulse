@@ -51,7 +51,7 @@ const stopArrivalSchema: z.ZodType = z
     })
     .transform((obj) =>
         obj.data.stop.stoptimesWithoutPatterns.map((st) => {
-            const hours: number = Math.floor(st.realtimeDeparture / 3600);
+            const hours: number = Math.floor(st.realtimeDeparture / 3600) % 24;
             const minutes: number = Math.floor(
                 (st.realtimeDeparture % 3600) / 60
             );

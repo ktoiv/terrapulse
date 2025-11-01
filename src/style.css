@@ -117,4 +117,5 @@ h1 {
 .arrival-headsign {
     min-width: max-content;
     position: relative;
+    color: #6d6d6d;
 }

@@ -1,36 +1,36 @@
 {
-  "name": "terrapulse",
-  "type": "module",
-  "scripts": {
-    "dev": "$npm_execpath run build:client && vite",
-    "build": "vite build",
-    "build:client": "vite build --config vite.client.config.ts && cp dist/client/index.js public/index.js",
-    "build:all": "$npm_execpath run build:client && $npm_execpath run build",
-    "preview": "$npm_execpath run build && vite preview",
-    "deploy": "$npm_execpath run build:all && wrangler deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
-    "lint": "eslint src/",
-    "format": "prettier --write src/",
-    "format:check": "prettier --check src/"
-  },
-  "dependencies": {
-    "hono": "^4.9.11",
-    "maplibre-gl": "^5.9.0",
-    "pmtiles": "^4.3.0",
-    "zod": "^4.1.12"
-  },
-  "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.2.3",
-    "@eslint/js": "^9.39.0",
-    "@typescript-eslint/eslint-plugin": "^8.46.2",
-    "@typescript-eslint/parser": "^8.46.2",
-    "eslint": "^9.39.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.4",
-    "globals": "^16.5.0",
-    "prettier": "^3.6.2",
-    "vite": "^6.3.5",
-    "vite-ssr-components": "^0.5.1",
-    "wrangler": "^4.17.0"
-  }
+    "name": "terrapulse",
+    "type": "module",
+    "scripts": {
+        "dev": "$npm_execpath run build:client && vite",
+        "build": "vite build",
+        "build:client": "vite build --config vite.client.config.ts && cp dist/client/index.js public/index.js",
+        "build:all": "$npm_execpath run build:client && $npm_execpath run build",
+        "preview": "$npm_execpath run build && vite preview",
+        "deploy": "$npm_execpath run build:all && $npm_execpath run lint && wrangler deploy",
+        "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+        "lint": "eslint src/",
+        "format": "prettier --write src/",
+        "format:check": "prettier --check src/"
+    },
+    "dependencies": {
+        "hono": "^4.9.11",
+        "maplibre-gl": "^5.9.0",
+        "pmtiles": "^4.3.0",
+        "zod": "^4.1.12"
+    },
+    "devDependencies": {
+        "@cloudflare/vite-plugin": "^1.2.3",
+        "@eslint/js": "^9.39.0",
+        "@typescript-eslint/eslint-plugin": "^8.46.2",
+        "@typescript-eslint/parser": "^8.46.2",
+        "eslint": "^9.39.0",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-prettier": "^5.5.4",
+        "globals": "^16.5.0",
+        "prettier": "^3.6.2",
+        "vite": "^6.3.5",
+        "vite-ssr-components": "^0.5.1",
+        "wrangler": "^4.17.0"
+    }
 }

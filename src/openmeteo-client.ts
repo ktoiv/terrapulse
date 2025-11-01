@@ -5,6 +5,13 @@ import {
     weatherDataSchema,
 } from './types/openmeteo';
 
+type OpenMeteoClientType = {
+    getWeatherForLocation: (
+        lat: number,
+        lon: number
+    ) => Promise<CurrentWeather>;
+};
+
 async function getWeatherForLocation(
     lat: number,
     lon: number
@@ -33,6 +40,6 @@ async function getWeatherForLocation(
     return currentWeather;
 }
 
-export const OpenMeteoClient = {
+export const OpenMeteoClient: OpenMeteoClientType = {
     getWeatherForLocation,
 };

@@ -21,7 +21,7 @@ const weatherCodeToIcon: { [key: number]: string } = {
     73: '🌨', // Snow fall: Moderate
 };
 
-const currentWeatherSchema = z
+const currentWeatherSchema: z.ZodType = z
     .object({
         time: z.string(),
         interval: z.number(),
@@ -35,7 +35,7 @@ const currentWeatherSchema = z
         icon: weatherCodeToIcon[data.weather_code] || '🌥',
     }));
 
-const weatherDataSchema = z.object({
+const weatherDataSchema: z.ZodType = z.object({
     latitude: z.number(),
     longitude: z.number(),
     generationtime_ms: z.number(),

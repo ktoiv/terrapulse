@@ -1,7 +1,8 @@
+import { MiddlewareHandler } from 'hono';
 import { jsxRenderer } from 'hono/jsx-renderer';
 import { Link, ViteClient } from 'vite-ssr-components/hono';
 
-export const renderer = jsxRenderer(({ children }) => {
+export const renderer: MiddlewareHandler = jsxRenderer(({ children }) => {
     return (
         <html>
             <head>

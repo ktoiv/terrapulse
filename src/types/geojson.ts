@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const featureSchema = z.object({
+const featureSchema: z.ZodType = z.object({
     type: z.literal('Feature'),
     geometry: z.object({
         type: z.literal('Point'),
@@ -12,7 +12,7 @@ const featureSchema = z.object({
     properties: z.record(z.string(), z.any()),
 });
 
-const featureCollectionSchema = z.object({
+const featureCollectionSchema: z.ZodType = z.object({
     type: z.literal('FeatureCollection'),
     features: z.array(featureSchema),
 });

@@ -1,30 +1,32 @@
-import { Env, Hono } from 'hono';
+import { Hono } from 'hono';
 import { renderer } from './renderer';
 import { DigiTransitClient } from './digitransit-client';
 import { FeatureCollection } from './types/geojson';
 import { OpenMeteoClient } from './openmeteo-client';
 import { CurrentWeather } from './types/openmeteo';
+import { StopArrivalInfo } from './types/digitransit';
 
 type Bindings = {
     DIGITRANSIT_API_KEY: string;
 };
 
-const app = new Hono<{ Bindings: Bindings }>();
+const app: Hono = new Hono<{ Bindings: Bindings }>();
 
 app.use(renderer);
 
-function initGeolocation() {
+function initGeolocation(): void {
     const defaultLat: number = 60.17058505551246;
     const defaultLon: number = 24.94148572534763;
 
     navigator.geolocation.getCurrentPosition(
         (position) => {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
+            const lat: number = position.coords.latitude;
+            const lon: number = position.coords.longitude;
 
             // Check if location inside Helsinki area (approximate bounding box)
             if (lat < 59.8 || lat > 60.3 || lon < 24.5 || lon > 25.3) {
-                //@ts-ignore
+                //@ts-expect-error htmx is loaded via script tag and not typed in this context
+                // eslint-disable-next-line no-undef
                 htmx.ajax('GET', `/main?lat=${defaultLat}&lon=${defaultLon}`, {
                     target: '#content',
                     swap: 'outerHTML',
@@ -32,7 +34,8 @@ function initGeolocation() {
                 return;
             }
 
-            //@ts-ignore
+            //@ts-expect-error htmx is loaded via script tag and not typed in this context
+            // eslint-disable-next-line no-undef
             htmx.ajax('GET', `/main?lat=${lat}&lon=${lon}`, {
                 target: '#content',
                 swap: 'outerHTML',
@@ -40,7 +43,8 @@ function initGeolocation() {
         },
         (error) => {
             console.error('Geolocation error:', error.message);
-            //@ts-ignore
+            //@ts-expect-error htmx is loaded via script tag and not typed in this context
+            // eslint-disable-next-line no-undef
             htmx.ajax('GET', `/main?lat=${defaultLat}&lon=${defaultLon}`, {
                 target: '#content',
                 swap: 'outerHTML',
@@ -64,8 +68,8 @@ app.get('/', async (c): Promise<Response> => {
 });
 
 app.get('/main', async (c): Promise<Response> => {
-    const lat = parseFloat(c.req.query('lat') || '-1000');
-    const lon = parseFloat(c.req.query('lon') || '-1000');
+    const lat: number = parseFloat(c.req.query('lat') || '-1000');
+    const lon: number = parseFloat(c.req.query('lon') || '-1000');
 
     const apiKey: string | null = c.env.DIGITRANSIT_API_KEY;
 
@@ -152,10 +156,10 @@ app.get('/map', async (c): Promise<Response> => {
 });
 
 app.get('/arrivals', async (c): Promise<Response> => {
-    const stopIdsParam = c.req.query('stopIds') || '';
-    const lat = parseFloat(c.req.query('lat') || '-1000');
-    const lon = parseFloat(c.req.query('lon') || '-1000');
-    const stopIds = stopIdsParam
+    const stopIdsParam: string = c.req.query('stopIds') || '';
+    const lat: number = parseFloat(c.req.query('lat') || '-1000');
+    const lon: number = parseFloat(c.req.query('lon') || '-1000');
+    const stopIds: string[] = stopIdsParam
         .split(',')
         .map((id) => id.trim())
         .filter((id) => id.length > 0);
@@ -173,33 +177,36 @@ app.get('/arrivals', async (c): Promise<Response> => {
     }
 
     try {
-        const arrivals = await DigiTransitClient.getArrivalsOnStop(
-            stopIds,
-            lat,
-            lon,
-            apiKey
-        );
+        const arrivals: StopArrivalInfo =
+            await DigiTransitClient.getArrivalsOnStop(
+                stopIds,
+                lat,
+                lon,
+                apiKey
+            );
 
-        const arrivalElements = arrivals.map((arrival, index) => (
-            <div
-                key={index}
-                class="arrival-item"
-                hx-on:click="
+        const arrivalElements: HTMLDivElement[] = arrivals.map(
+            (arrival, index) => (
+                <div
+                    key={index}
+                    class="arrival-item"
+                    hx-on:click="
                     document.querySelectorAll('.arrival-item').forEach(el => el.classList.remove('selected'));
                     this.classList.add('selected');
                     "
-                data-arrival={JSON.stringify(arrival)}
-            >
-                <div class="arrival-time">{arrival.realtimeDeparture} </div>
-                <div> | </div>
-                <div class="arrival-route"> {arrival.route} </div>
-                <div> - </div>
-                <div class="arrival-headsign">
-                    {' '}
-                    <i>{arrival.headsign}</i>{' '}
+                    data-arrival={JSON.stringify(arrival)}
+                >
+                    <div class="arrival-time">{arrival.realtimeDeparture} </div>
+                    <div> | </div>
+                    <div class="arrival-route"> {arrival.route} </div>
+                    <div> - </div>
+                    <div class="arrival-headsign">
+                        {' '}
+                        <i>{arrival.headsign}</i>{' '}
+                    </div>
                 </div>
-            </div>
-        ));
+            )
+        );
 
         return c.render(<div id="arrivals-container">{arrivalElements}</div>);
     } catch (error: unknown) {
@@ -213,8 +220,8 @@ app.get('/arrivals', async (c): Promise<Response> => {
 });
 
 app.get('/weather', async (c): Promise<Response> => {
-    const lat = parseFloat(c.req.query('lat') || '-1000');
-    const lon = parseFloat(c.req.query('lon') || '-1000');
+    const lat: number = parseFloat(c.req.query('lat') || '-1000');
+    const lon: number = parseFloat(c.req.query('lon') || '-1000');
 
     if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
         return c.html('<div>Invalid latitude or longitude</div>', 400);

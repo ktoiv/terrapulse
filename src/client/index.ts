@@ -2,13 +2,15 @@ import maplibregl from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
 import { z } from 'zod';
 import { FeatureCollection, featureCollectionSchema } from '../types/geojson';
+import { LatLon, latLonSchema } from '../types/common';
+import { StopArrivalInfo } from '../types/digitransit';
 
-const protocol = new Protocol();
+const protocol: Protocol = new Protocol();
 maplibregl.addProtocol('pmtiles', protocol.tile);
 
-let currenLocation = [24.94148572534763, 60.17058505551246];
+let currenLocation: number[] = [24.94148572534763, 60.17058505551246];
 
-const initializeMap = (lat: number, lon: number) => {
+function initializeMap(lat: number, lon: number): maplibregl.Map | null {
     // Check if the map container exists
     if (!document.getElementById('map')) {
         console.error('Map container not found!');
@@ -17,7 +19,7 @@ const initializeMap = (lat: number, lon: number) => {
 
     // Initialize the map
 
-    const map = new maplibregl.Map({
+    const map: maplibregl.Map = new maplibregl.Map({
         container: 'map-wrapper', // HTML container id
         style: {
             version: 8,
@@ -68,12 +70,13 @@ const initializeMap = (lat: number, lon: number) => {
     });
 
     return map;
-};
+}
 
-const populateMapWithStops = (map: maplibregl.Map) => {
+function populateMapWithStops(map: maplibregl.Map): void {
     try {
-        const stopDataElement = document.getElementById('stop-data');
-        const textContent = stopDataElement
+        const stopDataElement: HTMLElement | null =
+            document.getElementById('stop-data');
+        const textContent: string | null = stopDataElement
             ? stopDataElement.textContent
             : null;
 
@@ -89,12 +92,6 @@ const populateMapWithStops = (map: maplibregl.Map) => {
 
         const stopsGeojson: FeatureCollection = parseResult.data;
 
-        const locationDataElement = document.getElementById('location-data');
-        const locationTextContent = locationDataElement
-            ? locationDataElement.textContent
-            : null;
-
-        2;
         map.on('load', () => {
             map.addSource('stops', {
                 type: 'geojson',
@@ -116,16 +113,20 @@ const populateMapWithStops = (map: maplibregl.Map) => {
     } catch (error) {
         console.error('Error populating map with stops:', error);
     }
-};
+}
 
-(async () => {
-    const locationDataElement = document.getElementById('location-data');
+(async (): Promise<void> => {
+    const locationDataElement: HTMLElement | null =
+        document.getElementById('location-data');
 
     if (locationDataElement) {
         try {
-            const locationData = JSON.parse(
+            const rawLocationData: unknown = JSON.parse(
                 locationDataElement.textContent || '{}'
-            );
+            ) as unknown;
+
+            const locationData: LatLon = latLonSchema.parse(rawLocationData);
+
             currenLocation[0] = locationData.lat;
             currenLocation[1] = locationData.lon;
         } catch (error) {
@@ -135,7 +136,10 @@ const populateMapWithStops = (map: maplibregl.Map) => {
         console.error('Location data element not found!');
     }
 
-    const map = initializeMap(currenLocation[0], currenLocation[1]);
+    const map: maplibregl.Map = initializeMap(
+        currenLocation[0],
+        currenLocation[1]
+    );
 
     if (map) {
         populateMapWithStops(map);
@@ -179,10 +183,10 @@ const populateMapWithStops = (map: maplibregl.Map) => {
             return;
         }
 
-        const customEvent = event as CustomEvent;
-        const arrival = customEvent.detail;
+        const customEvent: CustomEvent = event as CustomEvent;
+        const arrival: StopArrivalInfo = customEvent.detail;
 
-        const bounds = new maplibregl.LngLatBounds();
+        const bounds: maplibregl.LngLatBounds = new maplibregl.LngLatBounds();
         bounds.extend([currenLocation[1], currenLocation[0]]); // current location [lon, lat]
         bounds.extend([arrival.stopLon, arrival.stopLat]); // stop location [lon, lat]
 
@@ -218,13 +222,21 @@ const populateMapWithStops = (map: maplibregl.Map) => {
 })();
 
 document.addEventListener('click', (e) => {
-    const target = e.target as Element | null;
+    const target: Element | null = e.target as Element | null;
     if (!target) return;
 
-    const arrivalItem = target.closest('.arrival-item') as HTMLElement | null;
+    const arrivalItem: HTMLElement | null = target.closest(
+        '.arrival-item'
+    ) as HTMLElement | null;
     if (arrivalItem && arrivalItem.dataset && arrivalItem.dataset.arrival) {
         try {
-            const arrival = JSON.parse(arrivalItem.dataset.arrival);
+            const rawArrivalData: unknown = JSON.parse(
+                arrivalItem.dataset.arrival
+            );
+
+            console.log('Raw arrival data:', rawArrivalData);
+            const arrival: StopArrivalInfo = rawArrivalData as StopArrivalInfo;
+
             window.dispatchEvent(
                 new CustomEvent('arrivalSelected', { detail: arrival })
             );

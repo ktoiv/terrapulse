@@ -1,3 +1,7 @@
+html {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
 h1 {
     font-family: Arial, Helvetica, sans-serif;
 }
@@ -72,6 +76,10 @@ h1 {
     color: #383b1f;
     padding-left: 2vw;
     padding-right: 2vw;
+}
+
+#weather-icon {
+    font-weight: bold;
 }
 
 /* Arrivals section */

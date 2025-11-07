@@ -231,7 +231,7 @@ app.get('/weather', async (c): Promise<Response> => {
         return c.render(
             <div id="weather-container">
                 <p>{currentWeather.temperature_2m} °C</p>
-                <i>{currentWeather.icon}</i>
+                <div id="icon-container"> {currentWeather.icon} </div>
             </div>
         );
     } catch (error: unknown) {

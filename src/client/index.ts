@@ -72,6 +72,44 @@ function initializeMap(lat: number, lon: number): maplibregl.Map | null {
     return map;
 }
 
+function updateCurrentLocation(map: maplibregl.Map): void {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const newLat: number = position.coords.latitude;
+                const newLon: number = position.coords.longitude;
+
+                // Update the current location array
+                currenLocation[0] = newLat;
+                currenLocation[1] = newLon;
+
+                // Update the map source with new coordinates
+                const source: maplibregl.GeoJSONSource = map.getSource(
+                    'current-location'
+                ) as maplibregl.GeoJSONSource;
+                if (source) {
+                    source.setData({
+                        type: 'Feature',
+                        geometry: {
+                            type: 'Point',
+                            coordinates: [newLon, newLat], // [lon, lat]
+                        },
+                        properties: {},
+                    });
+                }
+            },
+            (error) => {
+                console.error('Error getting location:', error);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0,
+            }
+        );
+    }
+}
+
 function populateMapWithStops(map: maplibregl.Map): void {
     try {
         const stopDataElement: HTMLElement | null =
@@ -161,20 +199,52 @@ function populateMapWithStops(map: maplibregl.Map): void {
                 },
             });
 
+            // Add an outer pulse ring for the current location
+            map.addLayer({
+                id: 'current-location-pulse',
+                type: 'circle',
+                source: 'current-location',
+                paint: {
+                    'circle-radius': 25,
+                    'circle-color': '#b9b99d',
+                    'circle-opacity': 0.2,
+                    'circle-stroke-width': 2,
+                    'circle-stroke-color': '#b9b99d',
+                    'circle-stroke-opacity': 0.4,
+                },
+            });
+
             // Add a circle layer for the current location
             map.addLayer({
                 id: 'current-location-layer',
                 type: 'circle',
                 source: 'current-location',
                 paint: {
-                    'circle-radius': 15,
-                    'circle-color': '#b9b99d',
+                    'circle-radius': 12,
+                    'circle-color': '#223745', // Blue color typical for location markers
                     'circle-stroke-width': 3,
-                    'circle-stroke-color': '#383b1f',
-                    'circle-opacity': 0.8,
+                    'circle-stroke-color': '#FFFFFF',
+                    'circle-opacity': 1,
+                },
+            });
+
+            // Add inner dot for better visibility
+            map.addLayer({
+                id: 'current-location-center',
+                type: 'circle',
+                source: 'current-location',
+                paint: {
+                    'circle-radius': 4,
+                    'circle-color': '#FFFFFF',
+                    'circle-opacity': 1,
                 },
             });
         });
+
+        // Update current location every 10 seconds
+        setInterval(() => {
+            updateCurrentLocation(map);
+        }, 10000);
     }
 
     window.addEventListener('arrivalSelected', (event: Event) => {

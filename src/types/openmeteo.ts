@@ -1,25 +1,5 @@
 import { z } from 'zod';
-
-const weatherCodeToIcon: { [key: number]: string } = {
-    0: '🌣', // Clear sky
-    1: '🌤', // Mainly clear,
-    2: '🌥', // Partly cloudy
-    3: '☁', // Overcast
-    45: '🌫', // Fog
-    48: '🌫',
-    51: '🌦', // Drizzle: Light
-    53: '🌦', // Drizzle: Moderate
-    55: '🌧', // Drizzle: Dense intensity
-    56: '🌧', // Freezing Drizzle: Light
-    57: '🌧', // Freezing Drizzle: Dense intensity,
-    61: '🌧', // Rain: Slight
-    63: '🌧', // Rain: Moderate
-    65: '🌧', // Rain: Heavy intensity
-    66: '🌧', // Freezing Rain: Light
-    67: '🌧', // Freezing Rain: Heavy intensity
-    71: '🌨', // Snow fall: Slight
-    73: '🌨', // Snow fall: Moderate
-};
+import { getWeatherIcon } from '../utils/weather-logos';
 
 const currentWeatherSchema: z.ZodType = z
     .object({
@@ -32,12 +12,12 @@ const currentWeatherSchema: z.ZodType = z
     })
     .transform((data) => ({
         ...data,
-        icon: weatherCodeToIcon[data.weather_code] || '🌥',
+        icon: getWeatherIcon(data.weather_code),
     }));
 
 const weatherDataSchema: z.ZodType = z.object({
-    latitude: z.number(),
-    longitude: z.number(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
     generationtime_ms: z.number(),
     utc_offset_seconds: z.number(),
     timezone: z.string(),

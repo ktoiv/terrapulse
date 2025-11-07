@@ -21,7 +21,13 @@ async function getWeatherForLocation(
     );
 
     if (!response.ok) {
-        throw new Error('Network response was not ok');
+        const message: string = await response.text();
+        throw new Error(
+            'Open-Meteo API request failed. Status: ' +
+                response.status +
+                ' Message:',
+            message
+        );
     }
 
     const data: unknown = await response.json();
